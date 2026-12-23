@@ -2,7 +2,7 @@
 Contributors: RCVDA
 Requires at least: 6.0
 Tested up to: 6.6
-Stable tag: 0.2.1
+Stable tag: 0.2.2
 License: MIT
 
 The Local Evidence Dashboard — deprivation, business density, start-ups and VCSE density for the five Tees Valley authorities, with ready-to-paste sourced sentences for funding bids.

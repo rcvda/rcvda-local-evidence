@@ -2,6 +2,10 @@
 
 All notable changes to this plugin, most recent first. Format: `## YYYY-MM-DD — vX.Y.Z — description`.
 
+## 2026-12-23 — v0.2.2 — More space under the KPI description before the divider
+
+- Added a floor of space beneath each KPI tile's descriptive line so the divider rule no longer sits tight under a two-line figure (e.g. deprivation); the divider stays bottom-aligned across the four tiles.
+
 ## 2026-12-23 — v0.2.1 — Full-width lede and map, aligned tile benchmark line
 
 - The intro paragraph and the choropleth now use the full available width.
