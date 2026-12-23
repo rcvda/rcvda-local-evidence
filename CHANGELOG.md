@@ -2,6 +2,11 @@
 
 All notable changes to this plugin, most recent first. Format: `## YYYY-MM-DD — vX.Y.Z — description`.
 
+## 2026-12-23 — v0.2.1 — Full-width lede and map, aligned tile benchmark line
+
+- The intro paragraph and the choropleth now use the full available width.
+- The KPI benchmark line (North East · England) is pinned to the bottom of each tile so the four line up regardless of how much the figure above wraps.
+
 ## 2026-12-23 — v0.2.0 — North East benchmark, tile benchmarks, comparison fix, full-width
 
 - Added the North East statistical region (E12000001) as a comparator alongside England; each KPI tile now shows the area's figure with North East and England benchmarks underneath.
