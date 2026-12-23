@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       RCVDA Local Evidence
  * Description:       The Local Evidence Dashboard — deprivation, business density, start-ups and VCSE density for the five Tees Valley authorities, with ready-to-paste sourced sentences for funding bids, via the [rcvda_local_evidence] shortcode. Read live from the public open-data repo over the jsDelivr CDN, with automatic fallback to a bundled copy. Data lives in rcvda/tees-valley-local-evidence.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Author:            RCVDA
  * License:           MIT
  * Text Domain:       rcvda-local-evidence
@@ -13,7 +13,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'RCVDA_LOCAL_EVIDENCE_VER', '0.1.0' );
+define( 'RCVDA_LOCAL_EVIDENCE_VER', '0.2.0' );
 define( 'RCVDA_LOCAL_EVIDENCE_URL', plugin_dir_url( __FILE__ ) );
 define( 'RCVDA_LOCAL_EVIDENCE_DIR', plugin_dir_path( __FILE__ ) );
 

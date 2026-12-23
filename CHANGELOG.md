@@ -2,6 +2,13 @@
 
 All notable changes to this plugin, most recent first. Format: `## YYYY-MM-DD — vX.Y.Z — description`.
 
+## 2026-12-23 — v0.2.0 — North East benchmark, tile benchmarks, comparison fix, full-width
+
+- Added the North East statistical region (E12000001) as a comparator alongside England; each KPI tile now shows the area's figure with North East and England benchmarks underneath.
+- Comparison bars now run the selected area against Tees Valley, the North East region and England, and no longer duplicate Tees Valley against itself; a deprivation comparison panel was added.
+- Layout: the dashboard uses the full width available (centred, max 1240px) and the choropleth now scales to its container.
+- Data rebuilt to carry the North East and England figures for deprivation, business density and start-ups.
+
 ## 2026-12-23 — v0.1.0 — Initial release
 
 - The Local Evidence Dashboard via `[rcvda_local_evidence]`: area picker (five boroughs, Tees Valley, or a postcode), KPI tiles with numerator/denominator, an LSOA-level deprivation choropleth (IMD 2025 decile, borough outlines dissolved from the LSOAs), comparison bars vs Tees Valley and England, and a ready-to-paste sourced sentence per measure.
