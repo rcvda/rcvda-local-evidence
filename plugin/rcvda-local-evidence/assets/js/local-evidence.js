@@ -66,15 +66,21 @@ function choropleth(host,geoLsoa,geoBor,areas,sel){
     p.addEventListener("click",function(){host._pick(bor);});
     s.appendChild(p);
   });
+  var _bpaths={}, _blabs=[];
   geoBor.features.forEach(function(f){
     var code=f.properties.LAD26CD; if(!SHORT[code])return;
     var dm=(sel&&sel!==TV&&code!==sel);
     var p=el("path",{d:pathD(f.geometry,proj),fill:"none",stroke:laCol(code),"stroke-width":dm?1.3:2.4,"stroke-opacity":dm?0.5:1,"stroke-linejoin":"round"});
-    p.style.cursor="pointer"; p.addEventListener("click",function(){host._pick(code);}); s.appendChild(p);
+    p.style.cursor="pointer"; p.addEventListener("click",function(){host._pick(code);}); _bpaths[code]=p;
     var cen=centroid(f.geometry,proj);
     var lab=el("text",{x:cen[0],y:cen[1],"text-anchor":"middle","font-size":11,"font-weight":"700",fill:"#13233f","stroke":"#ffffff","stroke-width":2.4,"paint-order":"stroke","fill-opacity":dm?0.45:1});
-    lab.textContent=areas[code]?areas[code].name:code; s.appendChild(lab);
+    lab.textContent=areas[code]?areas[code].name:code; _blabs.push(lab);
   });
+  var _bz=BOR.filter(function(c){return c!=="E06000002"&&c!==sel;});
+  _bz.push("E06000002");
+  if(sel&&SHORT[sel])_bz.push(sel);
+  _bz.forEach(function(c){if(_bpaths[c])s.appendChild(_bpaths[c]);});
+  _blabs.forEach(function(l){s.appendChild(l);});
 }
 function legend(host){
   if(!host)return;
