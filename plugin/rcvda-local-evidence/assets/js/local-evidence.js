@@ -150,6 +150,7 @@ function render(host,D,geoBor,lsoa,geoLsoa){
     (showTitle?'<h1>'+esc(title)+'</h1>':'')+
     '<p class="lede">Local evidence for funding bids across the five Tees Valley authorities. Pick a borough, Tees Valley as a whole, or enter a postcode, then copy a ready-made sentence with its source. Deprivation is shown to neighbourhood (LSOA) level; business density, start-ups and VCSE density are borough figures, with North East and England benchmarks.</p>'+
     chips+pcPanel+tiles+map+cmp+sents;
+  try { document.dispatchEvent(new CustomEvent('rcvda-glossary:rescan', { detail: { el: host } })); } catch (e) {}
 
   host._pick=function(code){host._sel=code;render(host,D,geoBor,lsoa,geoLsoa);};
   choropleth(host.querySelector("#"+host.id+"-map"),geoLsoa,geoBor,areas,sel);

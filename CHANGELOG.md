@@ -2,6 +2,10 @@
 
 All notable changes to this plugin, most recent first. Format: `## YYYY-MM-DD — vX.Y.Z — description`.
 
+## 2026-12-23 — v0.2.4 — Fire glossary re-scan after render
+
+- After each render the dashboard dispatches `rcvda-glossary:rescan` (scoped to its own container) so rcvda-core's glossary auto-linker links the terms in the client-rendered content (LSOA, IMD, VCSE, GSS). Needs rcvda-core >= 0.118.0.
+
 ## 2026-12-23 — v0.2.3 — Middlesbrough outline drawn on top
 
 - Borough outlines are now drawn in an explicit z-order: neighbours first, Middlesbrough above them (its amber border was being painted over by Stockton and Redcar & Cleveland along the shared edges), and the selected borough highest of all.
