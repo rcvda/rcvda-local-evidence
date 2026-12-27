@@ -130,7 +130,7 @@ function render(host,D,geoBor,lsoa,geoLsoa){
     kpi("Deprivation (IMD 2025)",pctf(dep.percent),dep.lsoas_deciles_1_3+" of "+dep.lsoas+" neighbourhoods in the most deprived 30%",benchLine(areas,"deprivation_imd2025","percent",pctf))+
     (bus?kpi("Business density",num1(bus.per_10k),commas(bus.active_businesses)+" active businesses per 10,000 people",benchLine(areas,"business_density","per_10k",num1)):"")+
     (st?kpi("Start-ups per head",num1(st.per_10k),commas(st.business_births)+" business births per 10,000 people, "+yearB,benchLine(areas,"startups_per_head","per_10k",num1)):"")+
-    (vc?kpi("VCSE density",num1(vc.per_10k),commas(vc.active_orgs)+" active organisations per 10,000 people",benchLine(areas,"vcse_density","per_10k",num1)):"")+
+    (vc?kpi("VCFSE density",num1(vc.per_10k),commas(vc.active_orgs)+" active organisations per 10,000 people",benchLine(areas,"vcse_density","per_10k",num1)):"")+
     '</div>';
   var map='<div class="maprow"><div class="panel wide"><h3>Deprivation across Tees Valley</h3>'+
     '<p class="sub">Each neighbourhood (LSOA) shaded by its IMD 2025 decile \u2014 darker is more deprived \u2014 so you can see where deprivation clusters. Borough outlines are shown for orientation; click a borough to select it. Boundaries ONS (GSS-keyed).</p>'+
@@ -141,14 +141,14 @@ function render(host,D,geoBor,lsoa,geoLsoa){
     '<div class="panel"><h3>Deprivation</h3><p class="sub">Share of neighbourhoods in the most deprived 30% of England, against Tees Valley, the North East region and England.</p>'+cmpRowsPct(sel,areas)+'<p class="src">Source: '+linkSrc("MHCLG, English Indices of Deprivation 2025")+'.</p></div>'+
     (bus?'<div class="panel"><h3>Business density</h3><p class="sub">Active businesses per 10,000 people, against Tees Valley, the North East and England.</p>'+cmpRows(sel,areas,"business_density",num1)+'<p class="src">Source: '+linkSrc("ONS Business Demography")+' '+yearB+'.</p></div>':"")+
     (st?'<div class="panel"><h3>Start-ups per head</h3><p class="sub">Business births per 10,000 people (always per head), against Tees Valley, the North East and England.</p>'+cmpRows(sel,areas,"startups_per_head",num1)+'<p class="src">Source: '+linkSrc("ONS Business Demography")+' '+yearB+'.</p></div>':"")+
-    (vc?'<div class="panel"><h3>VCSE density</h3><p class="sub">Active voluntary and community organisations per 10,000 people, against Tees Valley. No regional or national benchmark yet.</p>'+cmpRows(sel,areas,"vcse_density",num1)+'<p class="src">Source: '+linkSrc("RCVDA State of the Sector")+', feed '+vfeed+'.</p></div>':"")+
+    (vc?'<div class="panel"><h3>VCFSE density</h3><p class="sub">Active voluntary and community organisations per 10,000 people, against Tees Valley. No regional or national benchmark yet.</p>'+cmpRows(sel,areas,"vcse_density",num1)+'<p class="src">Source: '+linkSrc("RCVDA State of the Sector")+', feed '+vfeed+'.</p></div>':"")+
     '</div>';
   var sents='<div class="band"><h3>Copy a sourced sentence</h3><div class="rule"></div></div><div class="sents">'+
-    sentenceCard("Deprivation",dep.sentence)+(bus?sentenceCard("Business density",bus.sentence):"")+(st?sentenceCard("Start-ups",st.sentence):"")+(vc?sentenceCard("VCSE density",vc.sentence):"")+'</div>';
+    sentenceCard("Deprivation",dep.sentence)+(bus?sentenceCard("Business density",bus.sentence):"")+(st?sentenceCard("Start-ups",st.sentence):"")+(vc?sentenceCard("VCFSE density",vc.sentence):"")+'</div>';
 
   host.innerHTML=
     (showTitle?'<h1>'+esc(title)+'</h1>':'')+
-    '<p class="lede">Local evidence for funding bids across the five Tees Valley authorities. Pick a borough, Tees Valley as a whole, or enter a postcode, then copy a ready-made sentence with its source. Deprivation is shown to neighbourhood (LSOA) level; business density, start-ups and VCSE density are borough figures, with North East and England benchmarks.</p>'+
+    '<p class="lede">Local evidence for funding bids across the five Tees Valley authorities. Pick a borough, Tees Valley as a whole, or enter a postcode, then copy a ready-made sentence with its source. Deprivation is shown to neighbourhood (LSOA) level; business density, start-ups and VCFSE density are borough figures, with North East and England benchmarks.</p>'+
     chips+pcPanel+tiles+map+cmp+sents;
   try { document.dispatchEvent(new CustomEvent('rcvda-glossary:rescan', { detail: { el: host } })); } catch (e) {}
 

@@ -2,6 +2,10 @@
 
 All notable changes to this plugin, most recent first. Format: `## YYYY-MM-DD — vX.Y.Z — description`.
 
+## 2026-12-23 — v0.2.5 — VCSE → VCFSE in display labels
+
+- The four display labels now read "VCFSE density" (house sector term), matching the estate branding rule. Internal data keys (`vcse_density`, `vcse_feed_date`) and the State of the Sector repo URL are unchanged. "VCFSE" also auto-links to the glossary (it is the entry's primary term).
+
 ## 2026-12-23 — v0.2.4 — Fire glossary re-scan after render
 
 - After each render the dashboard dispatches `rcvda-glossary:rescan` (scoped to its own container) so rcvda-core's glossary auto-linker links the terms in the client-rendered content (LSOA, IMD, VCSE, GSS). Needs rcvda-core >= 0.118.0.
