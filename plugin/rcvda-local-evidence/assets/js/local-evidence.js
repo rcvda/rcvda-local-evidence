@@ -15,6 +15,7 @@ var LA_TOKEN={DAR:"--la-darlington",HAR:"--la-hartlepool",MID:"--la-middlesbroug
 var TV_NAVY={l:"#2A3B72",d:"#7E8EC4"};
 var NE_COL={l:"#8C8C8C",d:"#9AA3AD"}, ENG_COL={l:"#4D4D4D",d:"#C8CED6"};
 var DRAMP=["#f0f0f0","#b8b8b8","#6f6f6f","#2b2b2b"];
+var VRAMP=["#eef3f9","#a7c1d9","#4576b0","#033e8c"];
 var MAPPLATE="#f3f5f8";
 var ENG="E92000001", NE="ne", TV="tv";
 
@@ -53,16 +54,24 @@ function eachCoord(g,cb){function r(ring){ring.forEach(function(c){cb(c[0],c[1])
 function makeProj(geo,W,H,pad){var mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;geo.features.forEach(function(f){eachCoord(f.geometry,function(lo,la){if(lo<mnx)mnx=lo;if(lo>mxx)mxx=lo;if(la<mny)mny=la;if(la>mxy)mxy=la;});});var k=Math.cos((mny+mxy)/2*Math.PI/180),lonS=(mxx-mnx)*k,latS=(mxy-mny),iw=W-2*pad,ih=H-2*pad,s=Math.min(iw/lonS,ih/latS),ox=pad+(iw-lonS*s)/2,oy=pad+(ih-latS*s)/2;return function(lo,la){return[ox+(lo-mnx)*k*s,oy+(mxy-la)*s];};}
 function pathD(g,proj){var d="";function r(ring){ring.forEach(function(c,i){var p=proj(c[0],c[1]);d+=(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1);});d+="Z";}if(g.type==="Polygon")g.coordinates.forEach(r);else if(g.type==="MultiPolygon")g.coordinates.forEach(function(p){p.forEach(r);});return d;}
 function centroid(g,proj){var sx=0,sy=0,n=0;eachCoord(g,function(lo,la){var p=proj(lo,la);sx+=p[0];sy+=p[1];n++;});return[sx/n,sy/n];}
-function choropleth(host,geoLsoa,geoBor,areas,sel){
-  var W=760,H=460,s=el("svg",{viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"xMidYMid meet",class:"chart",role:"img","aria-label":"Tees Valley neighbourhoods by deprivation decile"});
+function choropleth(host,geoLsoa,geoBor,areas,sel,lsoa,metric){
+  var W=760,H=460,s=el("svg",{viewBox:"0 0 "+W+" "+H,preserveAspectRatio:"xMidYMid meet",class:"chart",role:"img","aria-label":metric==="vcse"?"Tees Valley neighbourhoods by VCFSE density":"Tees Valley neighbourhoods by deprivation decile"});
   host.innerHTML="";host.appendChild(s);
   s.appendChild(el("rect",{x:0,y:0,width:W,height:H,rx:10,fill:MAPPLATE}));
   var proj=makeProj(geoLsoa,W,H,14);
+  var L=(lsoa&&lsoa.lsoas)||{}, isv=(metric==="vcse"), vals=[];
+  if(isv){for(var k in L){vals.push(L[k].vcse_per10k||0);}vals.sort(function(a,b){return a-b;});}
+  function vbin(v){var n=vals.length;if(!n)return 1;var lo=0,hi=n;while(lo<hi){var m=(lo+hi)>>1;if(vals[m]<=v)lo=m+1;else hi=m;}var b=Math.ceil(lo/n*10);return b<1?1:(b>10?10:b);}
+  function vCol(v){return lerp(VRAMP,(vbin(v)-1)/9);}
   geoLsoa.features.forEach(function(f){
-    var d=f.properties.decile,bor=f.properties.borough,dm=(sel&&sel!==TV&&bor!==sel);
-    var p=el("path",{d:pathD(f.geometry,proj),fill:decCol(d),"fill-opacity":dm?0.28:0.95,stroke:"#ffffff","stroke-width":0.4,"stroke-opacity":dm?0.3:0.7,"stroke-linejoin":"round"});
+    var bor=f.properties.borough,dm=(sel&&sel!==TV&&bor!==sel),fill,tip;
+    if(isv){var rec=L[f.properties.LSOA21CD]||{},v=rec.vcse_per10k||0;fill=vCol(v);
+      tip="<b>"+esc(f.properties.LSOA21NM)+"</b> ("+esc(areas[bor]?areas[bor].name:"")+")<br>"+(rec.vcse_active||0)+" registered organisations \u2014 "+(v?num1(v):"0")+" per 10,000 people";}
+    else{var d=f.properties.decile;fill=decCol(d);
+      tip="<b>"+esc(f.properties.LSOA21NM)+"</b> ("+esc(areas[bor]?areas[bor].name:"")+")<br>IMD 2025 decile "+d+" of 10 \u2014 "+decileBand(d);}
+    var p=el("path",{d:pathD(f.geometry,proj),fill:fill,"fill-opacity":dm?0.28:0.95,stroke:"#ffffff","stroke-width":0.4,"stroke-opacity":dm?0.3:0.7,"stroke-linejoin":"round"});
     p.style.cursor="pointer";
-    hoverable(p,"<b>"+esc(f.properties.LSOA21NM)+"</b> ("+esc(areas[bor]?areas[bor].name:"")+")<br>IMD 2025 decile "+d+" of 10 \u2014 "+decileBand(d));
+    hoverable(p,tip);
     p.addEventListener("click",function(){host._pick(bor);});
     s.appendChild(p);
   });
@@ -82,8 +91,15 @@ function choropleth(host,geoLsoa,geoBor,areas,sel){
   _bz.forEach(function(c){if(_bpaths[c])s.appendChild(_bpaths[c]);});
   _blabs.forEach(function(l){s.appendChild(l);});
 }
-function legend(host){
+function legend(host,metric){
   if(!host)return;
+  if(metric==="vcse"){
+    var hv='<span class="leglab">Fewer</span>';
+    for(var b=1;b<=10;b++)hv+='<i title="Decile '+b+'" style="background:'+lerp(VRAMP,(b-1)/9)+'"></i>';
+    hv+='<span class="leglab">More</span>';
+    host.innerHTML='<div class="declegend">'+hv+'</div><div class="legsub">VCFSE organisations per 10,000 people, by decile across Tees Valley neighbourhoods. Counted by each organisation\u2019s registered address.</div>';
+    return;
+  }
   var h='<span class="leglab">Most deprived</span>';
   for(var d=1;d<=10;d++)h+='<i title="Decile '+d+'" style="background:'+decCol(d)+'"></i>';
   h+='<span class="leglab">Least deprived</span>';
@@ -116,6 +132,7 @@ function render(host,D,geoBor,lsoa,geoLsoa){
   var areas=D.areas, title=host.getAttribute("data-title");
   var showTitle=title&&title.toLowerCase()!=="none";
   var sel=host._sel||TV, A=areas[sel]||areas[TV];
+  var metric=host._metric||"deprivation";
   var dep=A.measures.deprivation_imd2025, bus=A.measures.business_density, st=A.measures.startups_per_head, vc=A.measures.vcse_density;
   var yearB=D.data_year_business, vfeed=D.vcse_feed_date;
 
@@ -132,11 +149,20 @@ function render(host,D,geoBor,lsoa,geoLsoa){
     (st?kpi("Start-ups per head",num1(st.per_10k),commas(st.business_births)+" business births per 10,000 people, "+yearB,benchLine(areas,"startups_per_head","per_10k",num1)):"")+
     (vc?kpi("VCFSE density",num1(vc.per_10k),commas(vc.active_orgs)+" active organisations per 10,000 people",benchLine(areas,"vcse_density","per_10k",num1)):"")+
     '</div>';
-  var map='<div class="maprow"><div class="panel wide"><h3>Deprivation across Tees Valley</h3>'+
-    '<p class="sub">Each neighbourhood (LSOA) shaded by its IMD 2025 decile \u2014 darker is more deprived \u2014 so you can see where deprivation clusters. Borough outlines are shown for orientation; click a borough to select it. Boundaries ONS (GSS-keyed).</p>'+
+  var mvcse=(metric==="vcse");
+  var mtoggle='<div class="maptoggle" role="group" aria-label="Map measure"><button type="button" class="mtbtn'+(!mvcse?" is-active":"")+'" data-metric="deprivation">Deprivation</button><button type="button" class="mtbtn'+(mvcse?" is-active":"")+'" data-metric="vcse">VCFSE density</button></div>';
+  var mapHead=mvcse?"VCFSE density across Tees Valley":"Deprivation across Tees Valley";
+  var mapSub=mvcse
+    ?'Each neighbourhood (LSOA) shaded by its VCFSE density \u2014 active organisations per 10,000 people, by decile; darker is denser. Organisations are counted by their registered address, so they cluster where organisations register (often town centres) rather than where they work. Borough outlines shown for orientation; click a borough to select it.'
+    :'Each neighbourhood (LSOA) shaded by its IMD 2025 decile \u2014 darker is more deprived \u2014 so you can see where deprivation clusters. Borough outlines are shown for orientation; click a borough to select it. Boundaries ONS (GSS-keyed).';
+  var mapSrc=mvcse
+    ?'Source: '+linkSrc("RCVDA State of the Sector")+', feed '+vfeed+'. Boundaries '+linkSrc("ONS Lower layer Super Output Areas")+' (GSS-keyed).'
+    :'Source: '+linkSrc("MHCLG, English Indices of Deprivation 2025")+'. Boundaries '+linkSrc("ONS Lower layer Super Output Areas")+' (GSS-keyed).';
+  var map='<div class="maprow"><div class="panel wide"><div class="maphead"><h3>'+mapHead+'</h3>'+mtoggle+'</div>'+
+    '<p class="sub">'+mapSub+'</p>'+
     '<div class="mapwrap"><div class="chart-host" id="'+host.id+'-map"></div></div>'+
     '<div class="legend" id="'+host.id+'-leg"></div>'+
-    '<p class="src">Source: '+linkSrc("MHCLG, English Indices of Deprivation 2025")+'. Boundaries '+linkSrc("ONS Lower layer Super Output Areas")+' (GSS-keyed).</p></div></div>';
+    '<p class="src">'+mapSrc+'</p></div></div>';
   var cmp='<div class="grid">'+
     '<div class="panel"><h3>Deprivation</h3><p class="sub">Share of neighbourhoods in the most deprived 30% of England, against Tees Valley, the North East region and England.</p>'+cmpRowsPct(sel,areas)+'<p class="src">Source: '+linkSrc("MHCLG, English Indices of Deprivation 2025")+'.</p></div>'+
     (bus?'<div class="panel"><h3>Business density</h3><p class="sub">Active businesses per 10,000 people, against Tees Valley, the North East and England.</p>'+cmpRows(sel,areas,"business_density",num1)+'<p class="src">Source: '+linkSrc("ONS Business Demography")+' '+yearB+'.</p></div>':"")+
@@ -153,8 +179,9 @@ function render(host,D,geoBor,lsoa,geoLsoa){
   try { document.dispatchEvent(new CustomEvent('rcvda-glossary:rescan', { detail: { el: host } })); } catch (e) {}
 
   host._pick=function(code){host._sel=code;render(host,D,geoBor,lsoa,geoLsoa);};
-  choropleth(host.querySelector("#"+host.id+"-map"),geoLsoa,geoBor,areas,sel);
-  legend(host.querySelector("#"+host.id+"-leg"));
+  choropleth(host.querySelector("#"+host.id+"-map"),geoLsoa,geoBor,areas,sel,lsoa,metric);
+  legend(host.querySelector("#"+host.id+"-leg"),metric);
+  host.querySelectorAll(".mtbtn").forEach(function(btn){btn.addEventListener("click",function(){var mm=btn.getAttribute("data-metric");if(mm!==(host._metric||"deprivation")){host._metric=mm;render(host,D,geoBor,lsoa,geoLsoa);}});});
   host.querySelectorAll(".borchip").forEach(function(btn){btn.addEventListener("click",function(){host._pick(btn.getAttribute("data-area"));});});
   host.querySelectorAll(".copybtn").forEach(function(btn){btn.addEventListener("click",function(){var t=btn.getAttribute("data-copy");if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){btn.textContent="Copied";setTimeout(function(){btn.textContent="Copy";},1400);});}else{btn.textContent="Copy failed";}});});
   var box=host.querySelector(".pcbox"),pcbtn=host.querySelector(".pcbtn");
@@ -170,10 +197,12 @@ function render(host,D,geoBor,lsoa,geoLsoa){
           var o=host.querySelector("#"+host.id+"-pc");o.hidden=false;
           var rec=lsoa&&lsoa.lsoas?lsoa.lsoas[lsoaCode]:null;
           if(rec){
-            o.innerHTML='<b>'+esc(res.postcode)+'</b> is in '+esc(rec.name)+' ('+esc(areas[lad].name)+'), IMD 2025 decile '+rec.decile+' of 10 \u2014 '+decileBand(rec.decile)+'. Showing '+esc(areas[lad].name)+' below.'+
-              ' <button type="button" class="copybtn" data-copy="'+esc(res.postcode+" is in "+rec.name+" ("+areas[lad].name+"), IMD 2025 decile "+rec.decile+" of 10 (MHCLG, Indices of Deprivation 2025).")+'">Copy</button>';
+            var vt=(rec.vcse_per10k!=null)?(" VCFSE: "+(rec.vcse_active||0)+" registered organisations ("+num1(rec.vcse_per10k)+" per 10,000 people)."):"";
+            var vc2=(rec.vcse_per10k!=null)?(" VCFSE density "+num1(rec.vcse_per10k)+" active organisations per 10,000 people ("+(rec.vcse_active||0)+" organisations) (RCVDA State of the Sector)."):"";
+            o.innerHTML='<b>'+esc(res.postcode)+'</b> is in '+esc(rec.name)+' ('+esc(areas[lad].name)+'), IMD 2025 decile '+rec.decile+' of 10 \u2014 '+decileBand(rec.decile)+'.'+esc(vt)+' Showing '+esc(areas[lad].name)+' below.'+
+              ' <button type="button" class="copybtn" data-copy="'+esc(res.postcode+" is in "+rec.name+" ("+areas[lad].name+"), IMD 2025 decile "+rec.decile+" of 10 (MHCLG, Indices of Deprivation 2025)."+vc2)+'">Copy</button>';
             o.querySelector(".copybtn").addEventListener("click",function(e){var b=e.target,t=b.getAttribute("data-copy");if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent="Copied";});});
-          } else { o.textContent=res.postcode+" is in "+areas[lad].name+". (Neighbourhood deprivation not found for this postcode.)"; }
+          } else { o.textContent=res.postcode+" is in "+areas[lad].name+". (Neighbourhood data not found for this postcode.)"; }
         } else {
           host._sel=TV; render(host,D,geoBor,lsoa,geoLsoa);
           var o2=host.querySelector("#"+host.id+"-pc");o2.hidden=false;o2.textContent=(res.postcode||pc)+" is outside Tees Valley. Showing Tees Valley.";

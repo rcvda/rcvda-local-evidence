@@ -2,6 +2,12 @@
 
 All notable changes to this plugin, most recent first. Format: `## YYYY-MM-DD — vX.Y.Z — description`.
 
+## 2026-12-27 — v0.3.0 — Sub-borough VCFSE density
+
+- The map now toggles between Deprivation (IMD decile) and VCFSE density. VCFSE density shades each LSOA by its decile of active organisations per 10,000 people (LSOA mid-2022 population), from the State of the Sector `by_lsoa` feed. Counts are by registered address (noted on the map), so they cluster in town centres.
+- Postcode lookup now also reports the neighbourhood's VCFSE density and organisation count, with a copy sentence.
+- Build (`build_local_evidence.py`) now writes per-LSOA population, VCFSE active count and density into the LSOA lookup.
+
 ## 2026-12-23 — v0.2.5 — VCSE → VCFSE in display labels
 
 - The four display labels now read "VCFSE density" (house sector term), matching the estate branding rule. Internal data keys (`vcse_density`, `vcse_feed_date`) and the State of the Sector repo URL are unchanged. "VCFSE" also auto-links to the glossary (it is the entry's primary term).

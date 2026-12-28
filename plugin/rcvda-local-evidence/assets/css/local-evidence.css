@@ -54,3 +54,8 @@
 .rcvda-local-evidence .declegend i{width:17px;height:12px;border-radius:2px;display:inline-block}
 .rcvda-local-evidence .leglab{font-size:11px;color:var(--n-muted);margin:0 7px}
 .rcvda-local-evidence .legsub{font-size:11px;color:var(--n-muted);margin-top:6px;line-height:1.35}
+.rcvda-local-evidence .maphead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rcvda-local-evidence .maptoggle{display:inline-flex;gap:4px;background:var(--n-panel);border:1px solid var(--n-line);border-radius:9px;padding:3px}
+.rcvda-local-evidence .mtbtn{font:inherit;font-size:12px;font-weight:600;padding:5px 11px;border-radius:7px;border:0;background:transparent;color:var(--n-muted);cursor:pointer}
+.rcvda-local-evidence .mtbtn.is-active{background:var(--n-ink);color:var(--n-panel)}
+.rcvda-local-evidence .mtbtn:hover:not(.is-active){color:var(--n-ink)}
