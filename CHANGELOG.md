@@ -2,6 +2,9 @@
 
 All notable changes to this plugin, most recent first. Format: `## YYYY-MM-DD — vX.Y.Z — description`.
 
+## 2027-01-02 — v0.3.1 — Boroughs panel no longer covers the charts on phones
+On phones the boroughs panel now scrolls away with the page instead of staying fixed over the charts. Tablets and computers are unchanged. Same fix as rcvda-suspensions-exclusions v0.3.6.
+
 ## 2026-12-27 — v0.3.0 — Sub-borough VCFSE density
 
 - The map now toggles between Deprivation (IMD decile) and VCFSE density. VCFSE density shades each LSOA by its decile of active organisations per 10,000 people (LSOA mid-2022 population), from the State of the Sector `by_lsoa` feed. Counts are by registered address (noted on the map), so they cluster in town centres.
